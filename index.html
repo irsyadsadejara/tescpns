@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Tes CPNS (SKD) 2025/2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Segoe UI',sans-serif;
+  min-height:100vh;
+  background-color:#eef1f7;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(30,78,216,.06) 0%, transparent 45%),
+    radial-gradient(circle at 88% 92%, rgba(200,30,44,.05) 0%, transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110'%3E%3Cg fill='none' stroke='%23c7d6f7' stroke-width='1.4' opacity='.55'%3E%3Crect x='30' y='18' width='26' height='32' rx='2'/%3E%3Cline x1='35' y1='27' x2='51' y2='27'/%3E%3Cline x1='35' y1='33' x2='51' y2='33'/%3E%3Cline x1='35' y1='39' x2='47' y2='39'/%3E%3Cpath d='M70 70 l8 -16 l8 16 z' /%3E%3Cline x1='78' y1='54' x2='78' y2='62'/%3E%3Ccircle cx='78' cy='78' r='7'/%3E%3C/g%3E%3C/svg%3E");
+  background-attachment:fixed;
+  background-repeat:repeat,repeat,repeat;
+}
+
+/* WELCOME */
+.welcome{max-width:560px;margin:40px auto;background:#fff;border-radius:16px;box-shadow:0 2px 20px rgba(0,0,0,.1);padding:28px 24px;text-align:center;}
+.welcome .logo-emoji{font-size:48px;margin-bottom:6px;}
+.cpns-badge{width:76px;height:76px;margin:0 auto 10px;display:block;}
+.welcome h2{font-size:19px;font-weight:700;color:#1a1a2e;margin-bottom:6px;}
+.welcome p{font-size:13px;color:#666;line-height:1.7;margin-bottom:16px;}
+.ig{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;}
+.ic{background:#eef2fb;border-radius:10px;padding:12px 4px;text-align:center;}
+.ic .n{font-size:20px;font-weight:700;color:#1e4ed8;}
+.ic .l{font-size:10px;color:#888;margin-top:2px;}
+.info-box{background:#fff3cd;border:1px solid #ffc107;border-radius:10px;padding:10px 14px;font-size:12px;color:#856404;margin-bottom:16px;text-align:left;}
+.pg-box{background:#eef2fb;border:1px solid #c7d6f7;border-radius:10px;padding:10px 14px;font-size:12px;color:#1e3a8a;margin-bottom:16px;text-align:left;}
+.btn-start{background:#1e4ed8;color:#fff;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;width:100%;}
+.btn-start:hover{background:#1639a6;}
+
+/* EXAM LAYOUT */
+#examScreen{display:none;height:100vh;display:none;flex-direction:column;}
+.exam-header{background:linear-gradient(135deg,#1a1a2e,#1e3a6b);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;gap:8px;flex-wrap:wrap;}
+.exam-title{font-size:14px;font-weight:700;}
+.exam-sub{font-size:11px;opacity:.7;margin-top:2px;}
+.timer-box{background:rgba(255,255,255,.15);border-radius:8px;padding:6px 14px;text-align:center;}
+.timer-label{font-size:10px;opacity:.7;text-transform:uppercase;}
+.timer-val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;}
+.timer-val.warn{color:#f39c12;}
+.timer-val.danger{color:#e74c3c;animation:pulse .5s infinite alternate;}
+@keyframes pulse{from{opacity:1}to{opacity:.3}}
+.submit-btn{background:#1e4ed8;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;}
+.submit-btn:hover{background:#1639a6;}
+.nomor-toggle-btn{display:none;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;align-items:center;gap:6px;}
+.nomor-toggle-badge{background:#1e4ed8;color:#fff;border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700;}
+
+/* MAIN AREA */
+.exam-body{display:flex;flex:1;overflow:hidden;}
+
+/* SOAL PANEL */
+.soal-panel{flex:1;overflow-y:auto;padding:16px 20px;}
+.soal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.soal-num-label{font-size:13px;font-weight:700;color:#1e4ed8;}
+.soal-sub-badge{font-size:11px;background:#eef2fb;color:#1e4ed8;border:1px solid #c7d6f7;padding:3px 10px;border-radius:20px;}
+.nav-btns{display:flex;gap:8px;}
+.nav-btn{border:1.5px solid #1a1a2e;background:#fff;color:#1a1a2e;border-radius:7px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;}
+.nav-btn:hover{background:#1a1a2e;color:#fff;}
+.nav-btn.next{background:#1a1a2e;color:#fff;}
+.nav-btn.next:hover{background:#333;}
+
+.q-text{font-size:15px;color:#1a1a2e;line-height:1.75;margin-bottom:16px;font-weight:500;}
+.deret-txt{display:block;font-size:19px;font-weight:700;color:#1e4ed8;letter-spacing:2px;text-align:center;margin:8px 0 12px;padding:10px;background:#eef2fb;border-radius:8px;}
+.choices{display:flex;flex-direction:column;gap:8px;}
+.ch{background:#f8f8f5;border:1.5px solid #e8e8e0;border-radius:9px;padding:11px 14px;font-size:14px;color:#1a1a2e;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .15s;text-align:left;width:100%;}
+.ch:hover{background:#eef2fb;border-color:#7fa0ec;}
+.ch.selected{background:#dbeafe;border-color:#3b82f6;color:#1e40af;}
+.ch-key{min-width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:#ddd;color:#555;flex-shrink:0;}
+.ch.selected .ch-key{background:#3b82f6;color:#fff;}
+
+/* NOMOR PANEL */
+.nomor-panel{width:240px;border-left:1px solid #e0e0e0;background:#fff;overflow-y:auto;padding:12px;flex-shrink:0;}
+.nomor-title{font-size:12px;font-weight:700;color:#1a1a2e;margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em;}
+.sub-label{font-size:10px;color:#888;font-weight:600;text-transform:uppercase;margin:8px 0 4px;letter-spacing:.05em;}
+.nomor-grid{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px;}
+.n-btn{width:30px;height:30px;border-radius:5px;border:1.5px solid #ddd;background:#f8f8f5;font-size:11px;font-weight:700;color:#555;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.n-btn:hover{border-color:#1e4ed8;color:#1e4ed8;}
+.n-btn.answered{background:#1a1a2e;border-color:#1a1a2e;color:#fff;}
+.n-btn.current{border-color:#1e4ed8;color:#1e4ed8;background:#f5f8ff;}
+.n-btn.answered.current{background:#1e4ed8;border-color:#1e4ed8;color:#fff;}
+.legend{margin-top:12px;display:flex;flex-direction:column;gap:5px;}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#666;}
+.leg-dot{width:16px;height:16px;border-radius:3px;flex-shrink:0;}
+
+/* RESPONSIVE / MOBILE */
+@media (max-width:768px){
+  .exam-header{padding:10px 12px;}
+  .exam-title{font-size:13px;}
+  .exam-sub{font-size:10px;}
+  .timer-box{padding:5px 10px;}
+  .timer-val{font-size:18px;}
+  .submit-btn{padding:7px 12px;font-size:12px;}
+  .nomor-toggle-btn{display:inline-flex;align-items:center;gap:6px;}
+
+  .soal-panel{padding:14px 14px 80px;width:100%;}
+  .soal-nav{gap:6px;}
+  .soal-num-label{font-size:12px;}
+  .nav-btns{width:100%;display:flex;gap:8px;}
+  .nav-btn{flex:1;padding:10px 8px;font-size:12px;text-align:center;}
+  .q-text{font-size:14px;}
+  .deret-txt{font-size:17px;}
+  .ch{font-size:13px;padding:10px 12px;}
+
+  .nomor-panel{
+    position:fixed;top:0;right:0;bottom:0;
+    width:80%;max-width:300px;
+    transform:translateX(100%);
+    transition:transform .25s ease;
+    z-index:1000;
+    box-shadow:-4px 0 20px rgba(0,0,0,.2);
+  }
+  .nomor-panel.open{transform:translateX(0);}
+  .nomor-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:999;}
+  .nomor-overlay.open{display:block;}
+  .nomor-close-btn{display:block;width:100%;background:#1a1a2e;color:#fff;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:12px;}
+}
+@media (min-width:769px){
+  .nomor-overlay{display:none;}
+  .nomor-close-btn{display:none;}
+}
+
+/* SCORE */
+#scoreScreen{display:none;max-width:640px;margin:30px auto;background:#fff;border-radius:16px;box-shadow:0 2px 20px rgba(0,0,0,.1);padding:24px 20px;}
+.sc-head{text-align:center;margin-bottom:20px;}
+.sc-big{font-size:56px;font-weight:800;color:#1e4ed8;}
+.sc-pct{font-size:20px;font-weight:700;color:#1a1a2e;margin-top:4px;}
+.sc-grade{font-size:14px;color:#666;margin-top:4px;}
+.sc-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.sc-card{background:#f8f8f5;border-radius:10px;padding:12px;text-align:center;}
+.sc-card .n{font-size:22px;font-weight:700;color:#1e4ed8;}
+.sc-card .l{font-size:11px;color:#888;margin-top:2px;}
+.sc-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;}
+.sc-table th{font-size:11px;color:#888;text-transform:uppercase;padding:6px 8px;border-bottom:1.5px solid #eee;text-align:left;}
+.sc-table td{padding:8px 8px;border-bottom:1px solid #f0f0f0;}
+.td-b{color:#28a745;font-weight:700;}
+.td-s{color:#dc3545;font-weight:700;}
+.pg-status{font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;}
+.pg-lulus{background:#d1f5e0;color:#1a7a3c;}
+.pg-tl{background:#fde2e2;color:#c0392b;}
+
+/* PEMBAHASAN */
+.bahas-section{margin-top:24px;}
+.bahas-title{font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #eee;}
+.bahas-item{background:#f8f8f5;border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:13px;line-height:1.7;}
+.bahas-item .bnum{font-weight:700;color:#1e4ed8;margin-bottom:4px;}
+.bahas-item .bq{color:#1a1a2e;margin-bottom:6px;}
+.bahas-item .bstatus.benar{color:#28a745;font-weight:700;}
+.bahas-item .bstatus.salah{color:#dc3545;font-weight:700;}
+.bahas-item .bstatus.skip{color:#888;font-weight:700;}
+.bahas-item .btext{color:#555;margin-top:4px;padding-top:4px;border-top:1px solid #e8e8e0;}
+
+/* CUSTOM CONFIRM MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:#fff;border-radius:14px;padding:22px 20px;max-width:380px;width:90%;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25);}
+.modal-box .m-icon{font-size:30px;margin-bottom:8px;}
+.modal-box .m-title{font-size:15px;font-weight:700;color:#1a1a2e;margin-bottom:8px;}
+.modal-box .m-text{font-size:13px;color:#555;line-height:1.6;margin-bottom:18px;}
+.modal-btns{display:flex;gap:10px;}
+.modal-btns button{flex:1;border:none;border-radius:9px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;}
+.modal-btn-cancel{background:#eef2fb;color:#1a1a2e;}
+.modal-btn-cancel:hover{background:#dde6fa;}
+.modal-btn-ok{background:#1e4ed8;color:#fff;}
+.modal-btn-ok:hover{background:#1639a6;}
+.btn-ulang{background:#1e4ed8;color:#fff;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;width:100%;margin-top:8px;}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcomeScreen" class="welcome">
+  <svg class="cpns-badge" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="60" cy="60" r="57" fill="#fff" stroke="#c81e2c" stroke-width="4"/>
+    <circle cx="60" cy="60" r="48" fill="#fef8ef" stroke="#1e4ed8" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <polygon points="60,16 80,28 80,40 60,52 40,40 40,28" fill="#c81e2c"/>
+    <rect x="34" y="58" width="52" height="30" rx="2" fill="#1a1a2e"/>
+    <polygon points="29,58 60,38 91,58" fill="#1e4ed8"/>
+    <rect x="41" y="66" width="6" height="20" fill="#fef8ef"/>
+    <rect x="53" y="66" width="6" height="20" fill="#fef8ef"/>
+    <rect x="65" y="66" width="6" height="20" fill="#fef8ef"/>
+    <rect x="77" y="66" width="6" height="20" fill="#fef8ef"/>
+    <rect x="52" y="78" width="16" height="10" fill="#c81e2c"/>
+  </svg>
+  <h2>Simulasi Tes CPNS<br>Seleksi Kompetensi Dasar (SKD) 2025/2026</h2>
+  <p>Latihan soal mengikuti kisi-kisi SKD CPNS resmi (TWK 30 · TIU 35 · TKP 45) berdasarkan Kepmenpan-RB No. 321 Tahun 2024, dengan beberapa soal bertema isu kebangsaan &amp; tata kelola ASN terkini.</p>
+  <div class="ig">
+    <div class="ic"><div class="n">110</div><div class="l">Soal</div></div>
+    <div class="ic"><div class="n">100'</div><div class="l">Menit</div></div>
+    <div class="ic"><div class="n">3</div><div class="l">Subtes</div></div>
+    <div class="ic"><div class="n">SKD</div><div class="l">CPNS</div></div>
+  </div>
+  <div class="info-box">📋 <b>Subtes:</b> TWK 30 soal (Tes Wawasan Kebangsaan) · TIU 35 soal (Tes Intelegensia Umum) · TKP 45 soal (Tes Karakteristik Pribadi)</div>
+  <div class="pg-box">🎯 <b>Passing Grade Acuan:</b> TWK ≥ 65 · TIU ≥ 80 · TKP ≥ 166 (skala resmi SKD CPNS, Kepmenpan-RB No. 321/2024)</div>
+  <button class="btn-start" onclick="startTest()">▶ Mulai Simulasi</button>
+</div>
+
+<!-- EXAM -->
+<div id="examScreen">
+  <div class="exam-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <svg width="32" height="32" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+        <circle cx="60" cy="60" r="57" fill="#fff" stroke="#c81e2c" stroke-width="6"/>
+        <polygon points="60,16 80,28 80,40 60,52 40,40 40,28" fill="#c81e2c"/>
+        <rect x="34" y="58" width="52" height="30" rx="2" fill="#1a1a2e"/>
+        <polygon points="29,58 60,38 91,58" fill="#1e4ed8"/>
+        <rect x="41" y="66" width="6" height="20" fill="#fef8ef"/>
+        <rect x="53" y="66" width="6" height="20" fill="#fef8ef"/>
+        <rect x="65" y="66" width="6" height="20" fill="#fef8ef"/>
+        <rect x="77" y="66" width="6" height="20" fill="#fef8ef"/>
+      </svg>
+      <div>
+        <div class="exam-title">Seleksi Kompetensi Dasar (SKD)</div>
+        <div class="exam-sub">Simulasi Tes CPNS 2025/2026</div>
+      </div>
+    </div>
+    <div class="timer-box">
+      <div class="timer-label">Sisa Waktu</div>
+      <div class="timer-val" id="timerVal">100:00</div>
+    </div>
+    <button class="nomor-toggle-btn" onclick="toggleNomorPanel()">📋 No. Soal <span class="nomor-toggle-badge" id="progressBadge">0/110</span></button>
+    <button class="submit-btn" onclick="confirmSubmit()">⬛ Submit Ujian</button>
+  </div>
+
+  <div class="exam-body">
+    <!-- SOAL -->
+    <div class="soal-panel">
+      <div class="soal-nav">
+        <div>
+          <div class="soal-num-label" id="soalNumLabel">Soal #1</div>
+          <div class="soal-sub-badge" id="soalSubBadge">TWK</div>
+        </div>
+        <div class="nav-btns">
+          <button class="nav-btn" onclick="goSoal(curIdx-1)">← Sebelumnya</button>
+          <button class="nav-btn next" onclick="goSoal(curIdx+1)">Selanjutnya →</button>
+        </div>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="choices" id="choicesDiv"></div>
+    </div>
+
+    <!-- NOMOR PANEL -->
+    <div class="nomor-overlay" id="nomorOverlay" onclick="toggleNomorPanel()"></div>
+    <div class="nomor-panel" id="nomorPanel">
+      <button class="nomor-close-btn" onclick="toggleNomorPanel()">✕ Tutup</button>
+      <div class="nomor-title">Nomor Soal</div>
+      <div id="nomorDiv"></div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-dot" style="background:#1a1a2e;"></div>Sudah dijawab</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#fff;border:1.5px solid #1e4ed8;"></div>Soal aktif</div>
+        <div class="leg-item"><div class="leg-dot" style="background:#f8f8f5;border:1.5px solid #ddd;"></div>Belum dijawab</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCORE -->
+<div id="scoreScreen"></div>
+
+<!-- CUSTOM CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="m-icon">⚠️</div>
+    <div class="m-title">Masih Ada Soal Belum Dijawab</div>
+    <div class="m-text" id="confirmModalText">Masih ada beberapa soal yang belum dijawab. Yakin ingin Submit Ujian sekarang?</div>
+    <div class="modal-btns">
+      <button class="modal-btn-cancel" onclick="closeConfirmModal()">Cek Lagi</button>
+      <button class="modal-btn-ok" onclick="doSubmit()">Ya, Submit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEYS=['A','B','C','D','E'];
+const ORIGINAL_SOAL=[
+// ===== TWK - TES WAWASAN KEBANGSAAN (30) =====
+{sub:"TWK",q:"Sila Pancasila yang berbunyi 'Keadilan sosial bagi seluruh rakyat Indonesia' merupakan sila ke...",deret:null,c:["Kedua","Ketiga","Keempat","Kelima","Pertama"],j:3,b:"Sila <b>kelima</b> Pancasila berbunyi 'Keadilan sosial bagi seluruh rakyat Indonesia'."},
+{sub:"TWK",q:"Lambang sila ketiga Pancasila (Persatuan Indonesia) adalah...",deret:null,c:["Bintang","Rantai","Pohon Beringin","Kepala Banteng","Padi dan Kapas"],j:2,b:"Sila ketiga dilambangkan dengan <b>Pohon Beringin</b>."},
+{sub:"TWK",q:"Pancasila resmi ditetapkan sebagai dasar negara pada tanggal...",deret:null,c:["1 Juni 1945","22 Juni 1945","17 Agustus 1945","18 Agustus 1945","29 Mei 1945"],j:3,b:"Pancasila ditetapkan sebagai dasar negara pada sidang PPKI tanggal <b>18 Agustus 1945</b>."},
+{sub:"TWK",q:"Istilah 'Pancasila' pertama kali dikemukakan oleh Ir. Soekarno dalam sidang BPUPKI pada tanggal...",deret:null,c:["1 Juni 1945","22 Juni 1945","29 Mei 1945","10 Juli 1945","17 Agustus 1945"],j:0,b:"Soekarno mengemukakan istilah Pancasila pada <b>1 Juni 1945</b>, kini diperingati sebagai Hari Lahir Pancasila."},
+{sub:"TWK",q:"Nilai yang terkandung dalam sila 'Kemanusiaan yang adil dan beradab' adalah...",deret:null,c:["Mengutamakan kepentingan pribadi","Menjunjung tinggi nilai kemanusiaan dan HAM","Mengutamakan musyawarah","Menjaga kerukunan agama saja","Mendahulukan kelompok tertentu"],j:1,b:"Sila kedua menekankan <b>penghormatan terhadap martabat dan HAM setiap manusia</b>."},
+{sub:"TWK",q:"UUD 1945 telah mengalami amandemen sebanyak...",deret:null,c:["2 kali","3 kali","4 kali","5 kali","1 kali"],j:2,b:"UUD 1945 diamandemen <b>4 kali</b>, yaitu pada tahun 1999, 2000, 2001, dan 2002."},
+{sub:"TWK",q:"Pasal-pasal yang mengatur Hak Asasi Manusia dalam UUD 1945 terdapat pada...",deret:null,c:["Pasal 1-5","Pasal 27-30","Pasal 28A-28J","Pasal 33-34","Pasal 24-25"],j:2,b:"HAM diatur secara khusus pada <b>Pasal 28A sampai 28J</b> UUD 1945."},
+{sub:"TWK",q:"Lembaga negara yang berwenang mengubah dan menetapkan UUD adalah...",deret:null,c:["DPR","MPR","DPD","Mahkamah Konstitusi","Presiden"],j:1,b:"<b>MPR</b> (Majelis Permusyawaratan Rakyat) berwenang mengubah dan menetapkan UUD."},
+{sub:"TWK",q:"Pasal 1 ayat (2) UUD 1945 menyatakan bahwa kedaulatan berada di tangan rakyat dan dilaksanakan menurut...",deret:null,c:["Keputusan Presiden","Undang-Undang Dasar","Kebijakan MPR","Adat istiadat","Putusan pengadilan"],j:1,b:"Kedaulatan rakyat dilaksanakan menurut <b>Undang-Undang Dasar</b>."},
+{sub:"TWK",q:"Sistem pemerintahan yang dianut Indonesia berdasarkan UUD 1945 adalah...",deret:null,c:["Parlementer","Presidensial","Monarki konstitusional","Liberal","Federal"],j:1,b:"Indonesia menganut sistem pemerintahan <b>presidensial</b>."},
+{sub:"TWK",q:"Semboyan Bhinneka Tunggal Ika berasal dari kitab...",deret:null,c:["Negarakertagama","Sutasoma","Pararaton","Arjunawiwaha","Bharatayudha"],j:1,b:"Bhinneka Tunggal Ika diambil dari kitab <b>Sutasoma</b> karya Mpu Tantular."},
+{sub:"TWK",q:"Bentuk negara Indonesia menurut UUD 1945 adalah...",deret:null,c:["Federasi","Kesatuan","Konfederasi","Serikat","Persemakmuran"],j:1,b:"Indonesia berbentuk negara <b>kesatuan</b> (NKRI), bukan federasi."},
+{sub:"TWK",q:"Wawasan Nusantara mengandung makna bahwa bangsa Indonesia memandang dirinya dan lingkungannya sebagai...",deret:null,c:["Wilayah yang terpisah-pisah","Satu kesatuan politik, ekonomi, sosial budaya, dan pertahanan keamanan","Negara federal","Kumpulan suku yang berdiri sendiri","Wilayah yang dikuasai pusat semata"],j:1,b:"Wawasan Nusantara memandang Indonesia sebagai <b>satu kesatuan utuh</b> di segala aspek kehidupan."},
+{sub:"TWK",q:"Sikap yang mencerminkan persatuan dalam keberagaman bangsa Indonesia adalah...",deret:null,c:["Memaksakan budaya sendiri ke orang lain","Menghormati perbedaan suku, agama, dan budaya","Membentuk kelompok eksklusif","Menjauhi orang yang berbeda agama","Mengutamakan daerah asal"],j:1,b:"Persatuan terwujud dengan <b>menghormati perbedaan</b> suku, agama, ras, dan antargolongan (SARA)."},
+{sub:"TWK",q:"Lagu kebangsaan Indonesia Raya diciptakan oleh...",deret:null,c:["Ibu Sud","W.R. Supratman","C. Simanjuntak","Kusbini","Gesang"],j:1,b:"Lagu Indonesia Raya diciptakan oleh <b>W.R. Supratman</b>."},
+{sub:"TWK",q:"Organisasi pergerakan nasional modern pertama di Indonesia adalah...",deret:null,c:["Sarekat Islam","Budi Utomo","Indische Partij","Muhammadiyah","Perhimpunan Indonesia"],j:1,b:"<b>Budi Utomo</b> (1908) dianggap sebagai organisasi pergerakan nasional modern pertama."},
+{sub:"TWK",q:"Sumpah Pemuda dikumandangkan pertama kali pada tahun...",deret:null,c:["1908","1920","1928","1945","1930"],j:2,b:"Sumpah Pemuda dicetuskan pada Kongres Pemuda II tahun <b>1928</b>."},
+{sub:"TWK",q:"Proklamasi kemerdekaan Indonesia dibacakan pada tanggal...",deret:null,c:["1 Juni 1945","22 Juni 1945","17 Agustus 1945","18 Agustus 1945","10 November 1945"],j:2,b:"Proklamasi dibacakan pada <b>17 Agustus 1945</b>."},
+{sub:"TWK",q:"Tokoh yang membacakan teks proklamasi kemerdekaan Indonesia adalah...",deret:null,c:["Soekarno dan Hatta","Soekarno dan Sjahrir","Hatta dan Soepomo","Soekarno seorang diri","Soepomo dan Yamin"],j:0,b:"Teks proklamasi dibacakan oleh <b>Soekarno didampingi Hatta</b>."},
+{sub:"TWK",q:"Konferensi Meja Bundar (KMB) bertujuan untuk...",deret:null,c:["Menentukan ibu kota negara","Pengakuan kedaulatan RI oleh Belanda","Membentuk ASEAN","Menyusun UUD baru","Pembagian wilayah jajahan"],j:1,b:"KMB tahun 1949 menghasilkan <b>pengakuan kedaulatan Indonesia oleh Belanda</b>."},
+{sub:"TWK",q:"Nilai dasar ASN BerAKHLAK terdiri dari tujuh nilai. Huruf 'A' yang kedua dalam BerAKHLAK bermakna...",deret:null,c:["Akuntabel","Adaptif","Akurat","Aktif","Amanah"],j:1,b:"BerAKHLAK = Berorientasi Pelayanan, Akuntabel, Kompeten, Harmonis, Loyal, <b>Adaptif</b>, Kolaboratif."},
+{sub:"TWK",q:"Fungsi ASN menurut UU ASN meliputi pelaksana kebijakan publik, pelayan publik, dan...",deret:null,c:["Pengusaha negara","Perekat dan pemersatu bangsa","Penegak hukum tunggal","Penyusun anggaran negara","Wakil rakyat"],j:1,b:"Fungsi ASN juga sebagai <b>perekat dan pemersatu bangsa</b>."},
+{sub:"TWK",q:"Sikap radikalisme dan intoleransi pada dasarnya bertentangan dengan nilai...",deret:null,c:["Demokrasi liberal","Pancasila dan NKRI","Otonomi daerah","Globalisasi","Kebebasan pers"],j:1,b:"Radikalisme dan intoleransi bertentangan dengan nilai <b>Pancasila dan keutuhan NKRI</b>."},
+{sub:"TWK",q:"Salah satu wujud cinta tanah air bagi seorang ASN adalah...",deret:null,c:["Mengutamakan produk dan budaya bangsa sendiri serta menjaga nama baik negara","Lebih mengutamakan budaya asing","Tidak peduli isu kebangsaan","Bersikap apatis terhadap negara","Mengabaikan kepentingan nasional"],j:0,b:"Cinta tanah air diwujudkan dengan <b>mengutamakan produk dalam negeri dan menjaga nama baik bangsa</b>."},
+{sub:"TWK",q:"Hingga tahun 2026, Negara Kesatuan Republik Indonesia secara resmi terdiri atas...",deret:null,c:["34 provinsi","36 provinsi","37 provinsi","38 provinsi","40 provinsi"],j:3,b:"Indonesia kini memiliki <b>38 provinsi</b> setelah pemekaran wilayah Papua menjadi Papua Selatan, Papua Tengah, Papua Pegunungan, dan Papua Barat Daya."},
+{sub:"TWK",q:"Lembaga negara yang memegang kekuasaan kehakiman tertinggi di Indonesia adalah...",deret:null,c:["DPR","Mahkamah Agung","Kejaksaan Agung","Kepolisian RI","KPK"],j:1,b:"<b>Mahkamah Agung</b> memegang kekuasaan kehakiman tertinggi bersama Mahkamah Konstitusi."},
+{sub:"TWK",q:"Lembaga yang berwenang menguji undang-undang terhadap UUD 1945 adalah...",deret:null,c:["Mahkamah Agung","Mahkamah Konstitusi","DPR","Komisi Yudisial","Kejaksaan Agung"],j:1,b:"<b>Mahkamah Konstitusi</b> berwenang menguji UU terhadap UUD."},
+{sub:"TWK",q:"Presiden dan Wakil Presiden Indonesia dipilih melalui...",deret:null,c:["Penunjukan MPR","Pemilihan langsung oleh rakyat","Pengangkatan DPR","Musyawarah partai politik","Pemilihan oleh gubernur"],j:1,b:"Sejak amandemen UUD 1945, Presiden dan Wakil Presiden dipilih <b>langsung oleh rakyat</b> melalui Pemilu."},
+{sub:"TWK",q:"Masa jabatan Presiden dan Wakil Presiden Indonesia adalah...",deret:null,c:["4 tahun, tanpa batas periode","5 tahun dan dapat dipilih kembali satu kali","5 tahun seumur hidup","6 tahun, satu periode","5 tahun tanpa batas"],j:1,b:"Masa jabatan Presiden adalah <b>5 tahun dan dapat dipilih kembali untuk satu kali masa jabatan</b>."},
+{sub:"TWK",q:"Lembaga legislatif di tingkat pusat Indonesia terdiri atas DPR dan...",deret:null,c:["DPD","MPR","BPK","MK","DPRD"],j:0,b:"Lembaga legislatif pusat terdiri dari DPR dan <b>DPD</b> (bersama membentuk MPR)."},
+// ===== TIU - TES INTELEGENSIA UMUM (35) =====
+{sub:"TIU",q:"Sinonim dari kata AGRARIA adalah...",deret:null,c:["Kelautan","Pertanahan","Perindustrian","Kehutanan","Perdagangan"],j:1,b:"<b>Pertanahan</b> = agraria."},
+{sub:"TIU",q:"Sinonim dari kata KONTRADIKSI adalah...",deret:null,c:["Persamaan","Pertentangan","Kesepakatan","Keselarasan","Kepastian"],j:1,b:"<b>Pertentangan</b> = kontradiksi."},
+{sub:"TIU",q:"Sinonim dari kata RELEVAN adalah...",deret:null,c:["Bertentangan","Sesuai/berkaitan","Berbeda","Acak","Terpisah"],j:1,b:"<b>Sesuai/berkaitan</b> = relevan."},
+{sub:"TIU",q:"Sinonim dari kata ASUMSI adalah...",deret:null,c:["Kepastian","Anggapan/dugaan","Fakta","Bukti","Kesimpulan akhir"],j:1,b:"<b>Anggapan/dugaan</b> = asumsi."},
+{sub:"TIU",q:"Antonim dari kata SENTRALISASI adalah...",deret:null,c:["Konsolidasi","Desentralisasi","Integrasi","Unifikasi","Konsentrasi"],j:1,b:"<b>Desentralisasi</b> = lawan sentralisasi."},
+{sub:"TIU",q:"Antonim dari kata ABSTRAK adalah...",deret:null,c:["Imajiner","Konkret","Maya","Samar","Teoretis"],j:1,b:"<b>Konkret</b> = lawan abstrak."},
+{sub:"TIU",q:"Antonim dari kata EKSPLISIT adalah...",deret:null,c:["Jelas","Implisit","Tegas","Terbuka","Gamblang"],j:1,b:"<b>Implisit</b> = lawan eksplisit."},
+{sub:"TIU",q:"PADI : SAWAH = IKAN : ...",deret:null,c:["Sungai","Laut/Kolam","Nelayan","Jaring","Air"],j:1,b:"Padi tumbuh/dibudidayakan di sawah → Ikan dibudidayakan di <b>laut/kolam</b>."},
+{sub:"TIU",q:"GURU : MENGAJAR = HAKIM : ...",deret:null,c:["Menuntut","Mengadili","Membela","Menyidik","Menangkap"],j:1,b:"Guru bertugas mengajar → Hakim bertugas <b>mengadili</b>."},
+{sub:"TIU",q:"ASN : INSTANSI PEMERINTAH = KARYAWAN : ...",deret:null,c:["Serikat pekerja","Perusahaan","Pelanggan","Pasar","Investor"],j:1,b:"ASN bekerja di instansi pemerintah → Karyawan bekerja di <b>perusahaan</b>."},
+{sub:"TIU",q:"DOKTER : RUMAH SAKIT = GURU : ...",deret:null,c:["Sekolah","Buku","Murid","Kelas","Papan tulis"],j:0,b:"Dokter bertugas di rumah sakit → Guru bertugas di <b>sekolah</b>."},
+{sub:"TIU",q:"MATA : MELIHAT = TELINGA : ...",deret:null,c:["Meraba","Mendengar","Mencium","Mengecap","Berbicara"],j:1,b:"Mata berfungsi untuk melihat → Telinga berfungsi untuk <b>mendengar</b>."},
+{sub:"TIU",q:"Tentukan bilangan berikutnya: 5, 10, 20, 40, ...",deret:"5, 10, 20, 40, ...",c:["60","70","80","90","100"],j:2,b:"Pola ×2: 40×2 = <b>80</b>."},
+{sub:"TIU",q:"Tentukan bilangan berikutnya: 1, 4, 9, 16, 25, ...",deret:"1, 4, 9, 16, 25, ...",c:["30","32","36","49","30"],j:2,b:"Bilangan kuadrat: 6² = <b>36</b>."},
+{sub:"TIU",q:"Tentukan bilangan berikutnya: 3, 6, 11, 18, 27, ...",deret:"3, 6, 11, 18, 27, ...",c:["34","36","38","40","42"],j:2,b:"Selisih +3,+5,+7,+9,+11: 27+11 = <b>38</b>."},
+{sub:"TIU",q:"Tentukan bilangan berikutnya: 2, 5, 11, 23, 47, ...",deret:"2, 5, 11, 23, 47, ...",c:["83","89","95","101","105"],j:2,b:"Pola ×2+1: 47×2+1 = <b>95</b>."},
+{sub:"TIU",q:"Tentukan bilangan berikutnya: 2, 3, 5, 8, 12, ...",deret:"2, 3, 5, 8, 12, ...",c:["15","16","17","18","20"],j:2,b:"Selisih +1,+2,+3,+4,+5: 12+5 = <b>17</b>."},
+{sub:"TIU",q:"Tentukan bilangan berikutnya: 90, 81, 73, 66, ...",deret:"90, 81, 73, 66, ...",c:["58","59","60","61","62"],j:2,b:"Selisih −9,−8,−7,−6: 66−6 = <b>60</b>."},
+{sub:"TIU",q:"Tentukan bilangan berikutnya: 1, 2, 6, 24, 120, ...",deret:"1, 2, 6, 24, 120, ...",c:["240","480","600","720","840"],j:3,b:"Pola ×2,×3,×4,×5,×6 (faktorial): 120×6 = <b>720</b>."},
+{sub:"TIU",q:"Tentukan huruf berikutnya: A, C, E, G, ...",deret:"A, C, E, G, ...",c:["H","I","J","K","F"],j:1,b:"Pola loncat 2 huruf: setelah G adalah <b>I</b>."},
+{sub:"TIU",q:"Tentukan huruf berikutnya: B, D, G, K, ...",deret:"B, D, G, K, ...",c:["M","N","O","P","Q"],j:3,b:"Selisih +2,+3,+4,+5: K+5 huruf = <b>P</b>."},
+{sub:"TIU",q:"Tentukan huruf berikutnya: Z, X, V, T, ...",deret:"Z, X, V, T, ...",c:["S","R","Q","P","U"],j:1,b:"Pola mundur 2 huruf: setelah T adalah <b>R</b>."},
+{sub:"TIU",q:"Seorang pedagang membeli barang seharga Rp80.000 dan menjualnya seharga Rp100.000. Persentase keuntungannya adalah...",deret:null,c:["15%","20%","25%","30%","35%"],j:2,b:"Untung = 20.000. Persentase = 20.000/80.000×100% = <b>25%</b>."},
+{sub:"TIU",q:"Sebuah barang seharga Rp250.000 mendapat diskon 20%. Harga setelah diskon adalah...",deret:null,c:["Rp180.000","Rp190.000","Rp200.000","Rp210.000","Rp220.000"],j:2,b:"Diskon = 20%×250.000 = 50.000. Harga akhir = 250.000−50.000 = <b>Rp200.000</b>."},
+{sub:"TIU",q:"Jika 3 pekerja menyelesaikan pekerjaan dalam 12 hari, berapa hari yang dibutuhkan oleh 4 pekerja dengan produktivitas sama?",deret:null,c:["8 hari","9 hari","10 hari","11 hari","12 hari"],j:1,b:"Berbanding terbalik: 3×12 = 4×n → n = <b>9 hari</b>."},
+{sub:"TIU",q:"Sebuah proyek digitalisasi layanan publik ditargetkan rampung dalam 30 hari oleh 5 pegawai. Jika ditambah 5 pegawai lagi dengan produktivitas sama, proyek akan rampung dalam...",deret:null,c:["10 hari","12 hari","15 hari","18 hari","20 hari"],j:2,b:"Berbanding terbalik: 5×30 = 10×n → n = <b>15 hari</b>."},
+{sub:"TIU",q:"Sebuah kantor memiliki 60 pegawai, 40% di antaranya wanita. Jumlah pegawai pria adalah...",deret:null,c:["24","30","32","36","40"],j:3,b:"Wanita = 40%×60 = 24. Pria = 60−24 = <b>36 orang</b>."},
+{sub:"TIU",q:"Sebuah mobil menempuh jarak 240 km dalam waktu 4 jam. Kecepatan rata-ratanya adalah...",deret:null,c:["50 km/jam","55 km/jam","60 km/jam","65 km/jam","70 km/jam"],j:2,b:"Kecepatan = jarak/waktu = 240/4 = <b>60 km/jam</b>."},
+{sub:"TIU",q:"Jika x : y = 3 : 4 dan x + y = 63, maka nilai y adalah...",deret:null,c:["27","30","33","36","39"],j:3,b:"y = (4/7)×63 = <b>36</b>."},
+{sub:"TIU",q:"Rata-rata nilai 5 siswa adalah 80. Jika ditambah 1 siswa dengan nilai 92, rata-rata baru menjadi...",deret:null,c:["80","81","82","83","84"],j:2,b:"Total awal = 400, total baru = 492, rata-rata = 492/6 = <b>82</b>."},
+{sub:"TIU",q:"Premis 1: Semua PNS taat pada aturan. Premis 2: Budi seorang PNS. Kesimpulan yang tepat adalah...",deret:null,c:["Budi tidak taat aturan","Budi taat pada aturan","Sebagian PNS tidak taat aturan","Budi bukan PNS","Tidak dapat disimpulkan"],j:1,b:"Berdasarkan silogisme, kesimpulannya adalah <b>Budi taat pada aturan</b>."},
+{sub:"TIU",q:"Premis: 'Jika hari hujan maka jalan basah.' Diketahui jalan tidak basah. Kesimpulan yang tepat adalah...",deret:null,c:["Hari hujan","Hari tidak hujan","Jalan akan basah","Tidak dapat disimpulkan","Hari mendung"],j:1,b:"Dengan modus tollens, jika konsekuen salah maka anteseden juga salah: <b>hari tidak hujan</b>."},
+{sub:"TIU",q:"Premis 1: Semua petugas pelayanan publik wajib bersikap ramah. Premis 2: Sebagian ASN bertugas sebagai petugas pelayanan publik. Kesimpulan yang tepat adalah...",deret:null,c:["Semua ASN wajib bersikap ramah","Sebagian ASN wajib bersikap ramah","Tidak ada ASN yang ramah","Semua petugas pelayanan publik adalah ASN","Tidak dapat disimpulkan"],j:1,b:"Karena hanya sebagian ASN yang menjadi petugas pelayanan publik, maka kesimpulan yang pasti benar adalah <b>sebagian ASN wajib bersikap ramah</b>."},
+{sub:"TIU",q:"Andi lebih tinggi dari Budi. Budi lebih tinggi dari Citra. Maka kesimpulan yang tepat adalah...",deret:null,c:["Andi lebih pendek dari Citra","Andi lebih tinggi dari Citra","Citra lebih tinggi dari Andi","Budi paling tinggi","Tidak dapat disimpulkan"],j:1,b:"Secara transitif, <b>Andi lebih tinggi dari Citra</b>."},
+{sub:"TIU",q:"Premis: 'Jika tidak ada awan maka cuaca cerah.' Diketahui cuaca tidak cerah. Kesimpulan yang tepat adalah...",deret:null,c:["Tidak ada awan","Ada awan","Cuaca akan cerah","Hari akan hujan","Tidak dapat disimpulkan"],j:1,b:"Modus tollens: jika cuaca tidak cerah, maka pasti <b>ada awan</b>."},
+// ===== TKP - TES KARAKTERISTIK PRIBADI (45) =====
+{sub:"TKP",q:"Saat mengetahui rekan kerja melakukan kesalahan dalam pekerjaan, sikap terbaik Anda adalah...",deret:null,c:["Membiarkan saja agar tidak menyinggung","Menegur secara baik dan membantu memperbaikinya","Melaporkan langsung ke atasan tanpa konfirmasi","Mengejek di depan rekan lain","Mengabaikan dan fokus pekerjaan sendiri"],j:1,b:"Sikap terbaik adalah <b>menegur secara konstruktif dan membantu perbaikan</b>, mencerminkan kolaborasi dan kepedulian profesional."},
+{sub:"TKP",q:"Atasan meminta Anda mengerjakan tugas mendesak di luar deskripsi pekerjaan Anda. Sikap Anda adalah...",deret:null,c:["Menolak karena bukan tugas saya","Mengerjakan dengan profesional sambil tetap berkoordinasi","Mengerjakan asal-asalan","Menunda tanpa memberi kabar","Melimpahkan ke rekan lain"],j:1,b:"Sikap adaptif dan profesional adalah <b>mengerjakan dengan baik sambil berkoordinasi</b> terkait prioritas tugas."},
+{sub:"TKP",q:"Anda mendapat tugas baru yang belum pernah Anda kerjakan sebelumnya. Yang Anda lakukan adalah...",deret:null,c:["Menolak tugas tersebut","Mempelajari dan bertanya kepada yang lebih berpengalaman","Mengerjakan tanpa mempelajari dulu","Menyerahkan ke rekan kerja lain","Menunda hingga ada yang mengajari tanpa diminta"],j:1,b:"Sikap kompeten ditunjukkan dengan <b>proaktif mempelajari hal baru dan bertanya bila perlu</b>."},
+{sub:"TKP",q:"Saat menghadapi masyarakat yang menyampaikan komplain dengan nada marah, sikap Anda yang tepat adalah...",deret:null,c:["Membalas dengan nada yang sama","Mendengarkan dengan sabar dan mencari solusi","Mengabaikan keluhannya","Menyuruhnya menunggu tanpa penjelasan","Melimpahkan ke petugas lain tanpa keterangan"],j:1,b:"Pelayanan publik yang baik adalah <b>mendengarkan dengan sabar dan mencarikan solusi</b>."},
+{sub:"TKP",q:"Rekan kerja Anda sering terlambat sehingga mengganggu pekerjaan tim. Sikap Anda adalah...",deret:null,c:["Membiarkan saja karena bukan urusan saya","Mengingatkan secara personal dan profesional","Melaporkan langsung ke atasan tanpa berbicara dulu","Menyindirnya di depan umum","Ikut-ikutan terlambat"],j:1,b:"Sikap kolaboratif yang baik adalah <b>mengingatkan secara personal dengan cara yang sopan</b>."},
+{sub:"TKP",q:"Seseorang menawarkan imbalan agar layanan yang Anda berikan dipercepat di luar prosedur. Sikap Anda adalah...",deret:null,c:["Menerima karena membantu mempercepat layanan","Menolak tegas karena melanggar integritas","Menerima namun merahasiakannya","Menerima jika nominalnya kecil","Mempertimbangkan tergantung situasi"],j:1,b:"Sebagai ASN, integritas mengharuskan Anda <b>menolak tegas segala bentuk gratifikasi</b>."},
+{sub:"TKP",q:"Tim kerja Anda mengalami perbedaan pendapat dalam menentukan solusi suatu masalah. Sikap Anda adalah...",deret:null,c:["Memaksakan pendapat sendiri","Berdiskusi untuk mencari solusi terbaik bersama","Diam dan mengikuti suara terbanyak tanpa berpendapat","Keluar dari diskusi","Mendukung siapa saja yang paling vokal"],j:1,b:"Sikap kolaboratif yang ideal adalah <b>berdiskusi secara terbuka untuk mencapai solusi terbaik</b>."},
+{sub:"TKP",q:"Anda ditugaskan bekerja di daerah terpencil yang jauh dari keluarga. Sikap Anda adalah...",deret:null,c:["Menolak penugasan tersebut","Menerima dengan penuh tanggung jawab sebagai bentuk pengabdian","Menerima namun sering tidak masuk kerja","Mencari cara untuk dipindahkan tanpa alasan jelas","Menerima sambil mengeluh terus-menerus"],j:1,b:"Sikap loyal dan berorientasi pelayanan ditunjukkan dengan <b>menerima penugasan dengan tanggung jawab</b>."},
+{sub:"TKP",q:"Anda mengetahui rekan kerja melakukan pelanggaran disiplin pegawai. Sikap Anda yang tepat adalah...",deret:null,c:["Mendiamkan agar tidak menimbulkan konflik","Melaporkan sesuai prosedur yang berlaku","Menyebarkannya ke rekan-rekan lain","Mengancam akan melaporkan jika tidak diberi imbalan","Ikut menutupi pelanggaran tersebut"],j:1,b:"Integritas mengharuskan Anda <b>melaporkan pelanggaran melalui prosedur resmi</b>."},
+{sub:"TKP",q:"Pekerjaan Anda menumpuk mendekati tenggat waktu. Sikap Anda adalah...",deret:null,c:["Panik dan mengerjakan asal selesai","Membuat skala prioritas dan bekerja secara efisien","Meminta perpanjangan waktu tanpa usaha maksimal","Menyerahkan semua ke rekan kerja","Mengabaikan sebagian tugas"],j:1,b:"Sikap profesional yang tepat adalah <b>menyusun prioritas dan bekerja secara efisien</b>."},
+{sub:"TKP",q:"Ada teknologi/sistem baru di kantor yang belum Anda kuasai. Sikap Anda adalah...",deret:null,c:["Menghindari penggunaannya","Segera mempelajari agar pekerjaan tetap optimal","Meminta orang lain mengerjakannya terus-menerus","Menolak perubahan sistem","Mengeluh tanpa berusaha belajar"],j:1,b:"Sikap adaptif ditunjukkan dengan <b>segera mempelajari teknologi baru</b>."},
+{sub:"TKP",q:"Pendapat Anda berbeda dengan kebijakan atasan. Sikap Anda yang tepat adalah...",deret:null,c:["Diam-diam tidak menjalankan kebijakan","Menyampaikan pendapat secara sopan namun tetap menghormati keputusan akhir","Mengkritik atasan di depan umum","Menolak bekerja sama","Menyebarkan ketidakpuasan ke rekan kerja"],j:1,b:"Sikap profesional adalah <b>menyampaikan pendapat secara sopan sambil menghormati keputusan</b>."},
+{sub:"TKP",q:"Anda harus bekerja sama dengan tim dari divisi lain yang memiliki budaya kerja berbeda. Sikap Anda adalah...",deret:null,c:["Memaksakan cara kerja divisi sendiri","Berkomunikasi secara aktif dan terbuka untuk menyesuaikan","Menghindari kerja sama","Bekerja sendiri-sendiri tanpa koordinasi","Mengabaikan perbedaan tanpa diskusi"],j:1,b:"Kolaborasi yang baik membutuhkan <b>komunikasi aktif dan keterbukaan terhadap perbedaan</b>."},
+{sub:"TKP",q:"Masyarakat dari latar belakang budaya berbeda datang meminta pelayanan kepada Anda. Sikap Anda adalah...",deret:null,c:["Melayani sesuai urutan tanpa membeda-bedakan","Mendahulukan yang berasal dari budaya yang sama dengan Anda","Melayani seadanya saja","Menyuruhnya kembali lagi nanti","Bersikap acuh tak acuh"],j:0,b:"Pelayanan publik yang baik adalah <b>melayani semua orang secara adil tanpa membeda-bedakan</b>."},
+{sub:"TKP",q:"Pekerjaan Anda dikritik oleh atasan di depan rekan kerja. Sikap Anda yang tepat adalah...",deret:null,c:["Marah dan membantah di tempat","Menerima sebagai masukan dan melakukan introspeksi","Mengundurkan diri","Membalas dengan mengkritik balik","Mengabaikan kritik tersebut"],j:1,b:"Sikap profesional adalah <b>menerima kritik sebagai bahan evaluasi diri</b>."},
+{sub:"TKP",q:"Ada kesempatan untuk memperoleh keuntungan pribadi secara tidak sah tanpa diketahui siapa pun. Sikap Anda adalah...",deret:null,c:["Memanfaatkan kesempatan tersebut","Tetap menolak karena bertentangan dengan integritas","Memanfaatkan sebagian kecil saja","Mempertimbangkan jika mendesak","Melakukannya jika orang lain juga melakukan"],j:1,b:"Integritas sejati ditunjukkan dengan <b>tetap menolak meski tidak ada yang mengawasi</b>."},
+{sub:"TKP",q:"Anda diberi tanggung jawab memimpin sebuah tim baru. Sikap Anda adalah...",deret:null,c:["Mengatur tim sesuka hati tanpa diskusi","Mengoordinasikan tim dengan komunikasi yang jelas dan terbuka","Membiarkan tim bekerja tanpa arahan","Menyerahkan semua keputusan ke anggota tim","Hanya fokus pada tugas pribadi"],j:1,b:"Kepemimpinan yang baik ditunjukkan dengan <b>koordinasi dan komunikasi yang jelas</b> kepada tim."},
+{sub:"TKP",q:"Sistem kerja di kantor berubah mendadak karena kebijakan baru. Sikap Anda adalah...",deret:null,c:["Menolak perubahan tersebut","Beradaptasi dan segera mempelajari sistem baru","Mengeluh terus-menerus tanpa berusaha","Tetap menggunakan sistem lama","Menunggu orang lain menguasainya dulu"],j:1,b:"Sikap adaptif yang tepat adalah <b>segera menyesuaikan diri dan mempelajari sistem baru</b>."},
+{sub:"TKP",q:"Anda melihat informasi hoaks tersebar di media sosial terkait instansi tempat Anda bekerja. Sikap Anda adalah...",deret:null,c:["Membiarkan saja karena bukan tanggung jawab pribadi","Meluruskan dengan informasi resmi dan akurat","Ikut menyebarkan agar viral","Mendebat di kolom komentar secara emosional","Memblokir semua yang berkomentar"],j:1,b:"Sikap yang tepat adalah <b>meluruskan informasi dengan data resmi dan akurat</b>."},
+{sub:"TKP",q:"Rekan kerja meminta bantuan Anda padahal pekerjaan Anda sendiri sedang menumpuk. Sikap Anda adalah...",deret:null,c:["Menolak sepenuhnya","Membantu sebatas kemampuan tanpa mengabaikan tugas sendiri","Mengabaikan tugas sendiri demi membantu sepenuhnya","Membantu namun dengan setengah hati","Menyuruh orang lain membantunya"],j:1,b:"Sikap kolaboratif yang seimbang adalah <b>membantu sebatas kemampuan tanpa mengabaikan tanggung jawab sendiri</b>."},
+{sub:"TKP",q:"Anda menemukan kesalahan dalam laporan yang sudah diserahkan ke atasan. Sikap Anda adalah...",deret:null,c:["Membiarkan saja agar tidak dianggap ceroboh","Segera melaporkan dan memperbaiki kesalahan tersebut","Menyalahkan rekan kerja lain","Menunggu ditemukan oleh orang lain","Menghapus jejak kesalahan tanpa melapor"],j:1,b:"Akuntabilitas mengharuskan Anda <b>segera melaporkan dan memperbaiki kesalahan</b>."},
+{sub:"TKP",q:"Dalam rapat, ide yang Anda sampaikan ditolak oleh anggota lain. Sikap Anda adalah...",deret:null,c:["Marah dan keluar dari rapat","Menerima dengan lapang dada dan tetap berkontribusi","Tidak lagi memberikan ide di rapat berikutnya","Mendebat sampai ide diterima","Menyalahkan anggota yang menolak"],j:1,b:"Sikap profesional adalah <b>menerima dengan lapang dada dan tetap aktif berkontribusi</b>."},
+{sub:"TKP",q:"Anda diminta bekerja lembur mendadak karena urgensi tugas kedinasan. Sikap Anda adalah...",deret:null,c:["Menolak karena di luar jam kerja","Bersedia dengan tetap menjaga keseimbangan kerja","Bersedia namun bekerja asal-asalan","Mengeluh sepanjang lembur","Hanya bersedia jika diberi kompensasi besar"],j:1,b:"Sikap loyal dan profesional adalah <b>bersedia membantu sambil tetap menjaga kualitas kerja</b>."},
+{sub:"TKP",q:"Anggaran kegiatan yang Anda kelola terbatas namun target tetap harus tercapai. Sikap Anda adalah...",deret:null,c:["Menyerah karena keterbatasan anggaran","Mencari solusi kreatif dan efisien agar target tetap tercapai","Mengurangi kualitas pekerjaan tanpa pemberitahuan","Meminta tambahan anggaran tanpa usaha lain","Menunda kegiatan tanpa solusi"],j:1,b:"Sikap kompeten ditunjukkan dengan <b>mencari solusi kreatif dan efisien</b> dalam keterbatasan."},
+{sub:"TKP",q:"Anda berhadapan dengan rekan kerja yang sulit diajak bekerja sama. Sikap Anda adalah...",deret:null,c:["Menghindarinya sepenuhnya","Tetap berkomunikasi secara profesional dan sabar","Melaporkan ke atasan tanpa mencoba berkomunikasi dulu","Membalas dengan sikap yang sama sulitnya","Mengabaikan tugas bersama"],j:1,b:"Sikap harmonis yang tepat adalah <b>tetap berkomunikasi secara profesional</b> meski menghadapi kesulitan."},
+{sub:"TKP",q:"Ada masyarakat yang menyampaikan keluhan layanan secara online (media sosial/aplikasi). Sikap Anda adalah...",deret:null,c:["Mengabaikan karena bukan tatap muka langsung","Merespons dengan cepat, sopan, dan solutif","Menghapus keluhan tersebut","Membalas dengan nada defensif","Menunggu lama untuk merespons"],j:1,b:"Pelayanan publik modern menuntut respons yang <b>cepat, sopan, dan solutif</b> di berbagai kanal."},
+{sub:"TKP",q:"Anda dipindahtugaskan ke unit kerja baru yang berbeda bidang dari keahlian Anda. Sikap Anda adalah...",deret:null,c:["Menolak penugasan tersebut","Mempelajari hal baru dengan sikap terbuka dan antusias","Bekerja seadanya karena bukan bidang saya","Meminta dipindahkan kembali segera","Mengeluh kepada rekan kerja"],j:1,b:"Sikap adaptif dan kompeten ditunjukkan dengan <b>terbuka mempelajari bidang baru</b>."},
+{sub:"TKP",q:"Dalam menjalankan tugas, Anda menemukan prosedur kerja yang kurang efisien. Sikap Anda adalah...",deret:null,c:["Mengikuti saja tanpa berkomentar","Mengusulkan perbaikan melalui jalur dan prosedur yang tepat","Mengubah prosedur sendiri tanpa izin","Mengkritik prosedur secara terbuka ke publik","Mengabaikan dan tetap bekerja seadanya"],j:1,b:"Sikap berorientasi pelayanan dan akuntabel adalah <b>mengusulkan perbaikan melalui jalur resmi</b>."},
+{sub:"TKP",q:"Anda harus memilih antara mengikuti instruksi atasan atau aturan resmi yang berlaku, ketika keduanya bertentangan. Sikap Anda adalah...",deret:null,c:["Mengikuti instruksi atasan sepenuhnya","Tetap mengutamakan aturan/hukum yang berlaku sambil menjelaskan kepada atasan","Mengikuti yang lebih menguntungkan pribadi","Mengabaikan keduanya","Meminta orang lain yang memutuskan"],j:1,b:"Sebagai ASN, prinsip akuntabilitas mengharuskan Anda <b>mengutamakan aturan/hukum yang berlaku</b>."},
+{sub:"TKP",q:"Sebagai ASN, sikap Anda terhadap perbedaan pandangan politik rekan kerja adalah...",deret:null,c:["Menjauhi rekan yang berbeda pandangan politik","Tetap bersikap netral dan menghormati perbedaan tersebut","Memaksakan pandangan politik sendiri","Membentuk kubu berdasarkan pandangan politik","Mendiskreditkan pandangan politik orang lain"],j:1,b:"ASN dituntut bersikap <b>netral secara politik dan tetap menghormati perbedaan pandangan</b>."},
+{sub:"TKP",q:"Atasan meminta Anda menggunakan aplikasi berbasis kecerdasan buatan (AI) untuk mempercepat penyusunan laporan kerja, namun Anda belum familiar dengan aplikasi tersebut. Sikap Anda adalah...",deret:null,c:["Menolak menggunakan aplikasi tersebut","Mempelajari aplikasi tersebut secara mandiri sambil tetap memastikan keakuratan data","Meminta orang lain mengerjakan seluruhnya","Menggunakannya tanpa memeriksa hasilnya","Mengabaikan instruksi atasan"],j:1,b:"Sikap adaptif dan kompeten ditunjukkan dengan <b>mempelajari teknologi baru sambil tetap menjaga akurasi data</b>."},
+{sub:"TKP",q:"Anda menerima keluhan masyarakat melalui aplikasi layanan publik digital pemerintah yang isinya disampaikan dengan nada cukup keras. Sikap Anda adalah...",deret:null,c:["Mengabaikan karena hanya keluhan online","Menanggapi secara profesional dan menindaklanjuti sesuai prosedur","Membalas dengan nada yang sama","Menghapus laporan tersebut","Menunda penanganan tanpa batas waktu"],j:1,b:"Pelayanan publik modern menuntut respons yang <b>profesional dan sesuai prosedur</b>, termasuk pada kanal digital."},
+{sub:"TKP",q:"Dalam rapat koordinasi lintas instansi, terjadi perbedaan kebijakan antara instansi Anda dan instansi lain. Sikap Anda adalah...",deret:null,c:["Memaksakan kebijakan instansi sendiri","Mencari titik temu melalui komunikasi dan kompromi yang konstruktif","Menolak hadir di rapat berikutnya","Membiarkan masalah tanpa penyelesaian","Melimpahkan masalah ke pimpinan tanpa upaya awal"],j:1,b:"Kolaborasi lintas instansi membutuhkan <b>komunikasi dan kompromi yang konstruktif</b>."},
+{sub:"TKP",q:"Anda diminta mengelola data pribadi masyarakat dalam sebuah sistem informasi pemerintah. Sikap Anda terhadap kerahasiaan data tersebut adalah...",deret:null,c:["Membagikan data jika ada yang meminta secara informal","Menjaga kerahasiaan data sesuai aturan perlindungan data pribadi","Menyimpan data di perangkat pribadi untuk kemudahan kerja","Mengabaikan prosedur keamanan data","Membiarkan akses data terbuka untuk siapa saja"],j:1,b:"Sebagai pengelola data publik, Anda wajib <b>menjaga kerahasiaan data sesuai aturan perlindungan data pribadi</b> yang berlaku."},
+{sub:"TKP",q:"Kantor Anda menerapkan sistem kerja hybrid (work from office dan work from home). Sikap Anda dalam menjalankan sistem ini adalah...",deret:null,c:["Memanfaatkan WFH untuk mengerjakan pekerjaan pribadi","Tetap disiplin dan produktif baik bekerja di kantor maupun dari rumah","Sering tidak responsif saat WFH","Menolak WFH karena dianggap merepotkan","Hanya bekerja maksimal saat di kantor"],j:1,b:"Profesionalisme ASN ditunjukkan dengan <b>tetap disiplin dan produktif</b> di manapun lokasi kerjanya."},
+{sub:"TKP",q:"Anda melihat rekan kerja membagikan informasi internal kantor yang bersifat rahasia ke media sosial pribadi. Sikap Anda adalah...",deret:null,c:["Mengikuti dan ikut membagikan juga","Mengingatkan rekan tersebut dan melaporkan sesuai prosedur jika berlanjut","Mendiamkan karena bukan urusan saya","Menyebarkannya lebih luas","Menjadikannya bahan candaan di kantor"],j:1,b:"Integritas menuntut Anda <b>mengingatkan dan melaporkan sesuai prosedur</b> bila pelanggaran kerahasiaan terus terjadi."},
+{sub:"TKP",q:"Sebagai ASN, Anda ditugaskan melayani warga penyandang disabilitas yang membutuhkan pendampingan khusus dalam pengurusan administrasi. Sikap Anda adalah...",deret:null,c:["Melayani seadanya seperti warga lain tanpa penyesuaian","Memberikan pelayanan yang inklusif dan menyesuaikan kebutuhan khusus mereka","Menyuruhnya membawa pendamping sendiri","Menunda pelayanan karena dianggap merepotkan","Mengarahkan ke loket lain tanpa penjelasan"],j:1,b:"Pelayanan publik yang berkeadilan mengharuskan Anda memberikan <b>pelayanan inklusif sesuai kebutuhan khusus</b> masyarakat."},
+{sub:"TKP",q:"Anda mendapati adanya indikasi penyalahgunaan anggaran di unit kerja Anda. Sikap Anda yang tepat adalah...",deret:null,c:["Diam karena takut berurusan masalah","Melaporkan melalui mekanisme pelaporan (whistleblowing system) yang resmi","Membantu menutupi agar tidak ketahuan","Membicarakannya hanya dengan rekan dekat","Menunggu hingga ada pihak lain yang melapor"],j:1,b:"Akuntabilitas dan integritas mengharuskan Anda <b>melaporkan melalui mekanisme resmi yang tersedia</b>."},
+{sub:"TKP",q:"Pimpinan instansi Anda mendorong penerapan transformasi digital dalam pelayanan publik. Sikap Anda adalah...",deret:null,c:["Menolak karena sudah nyaman dengan cara manual","Mendukung dan aktif berkontribusi dalam proses transformasi digital","Mendukung secara verbal namun tidak menerapkannya","Menyerahkan tugas digitalisasi sepenuhnya ke rekan lain","Mengeluh tentang kerumitan sistem baru"],j:1,b:"Sikap adaptif yang nyata ditunjukkan dengan <b>mendukung dan aktif berkontribusi</b> dalam transformasi digital, bukan hanya secara verbal."},
+{sub:"TKP",q:"Anda bekerja dalam tim yang terdiri dari pegawai senior dan junior dengan gaya kerja yang berbeda. Sikap Anda adalah...",deret:null,c:["Mengikuti hanya gaya kerja senior","Menyesuaikan komunikasi dan tetap kolaboratif dengan semua anggota tim","Mengabaikan pendapat pegawai junior","Bekerja sendiri tanpa melibatkan tim","Memihak salah satu kelompok"],j:1,b:"Kolaborasi yang sehat membutuhkan <b>penyesuaian komunikasi terhadap semua anggota tim</b> tanpa memandang senioritas."},
+{sub:"TKP",q:"Anda merasa kelelahan (burnout) karena beban kerja yang tinggi namun pekerjaan tetap harus diselesaikan. Sikap Anda yang tepat adalah...",deret:null,c:["Memaksakan diri bekerja tanpa istirahat sama sekali","Mengelola waktu dan beban kerja secara bijak serta berkomunikasi dengan atasan bila diperlukan","Mengabaikan seluruh pekerjaan","Mengeluh terus-menerus kepada rekan kerja","Mengambil cuti tanpa pemberitahuan"],j:1,b:"Profesionalisme yang sehat ditunjukkan dengan <b>mengelola beban kerja secara bijak dan berkomunikasi terbuka</b> dengan atasan."},
+{sub:"TKP",q:"Instansi Anda menerapkan kebijakan ramah lingkungan seperti pengurangan penggunaan kertas (paperless office). Sikap Anda adalah...",deret:null,c:["Mengabaikan kebijakan tersebut","Mendukung dan menerapkan kebijakan tersebut dalam pekerjaan sehari-hari","Tetap mencetak dokumen secara berlebihan","Menganggap kebijakan tersebut tidak penting","Hanya menerapkan jika diawasi atasan"],j:1,b:"Sikap adaptif dan berorientasi pelayanan ditunjukkan dengan <b>mendukung penerapan kebijakan ramah lingkungan</b> secara konsisten."},
+{sub:"TKP",q:"Masyarakat menyampaikan apresiasi positif atas pelayanan yang Anda berikan melalui media sosial instansi. Sikap Anda adalah...",deret:null,c:["Mengabaikan apresiasi tersebut","Menerima dengan rendah hati dan tetap menjaga kualitas pelayanan","Membanggakan diri secara berlebihan di depan rekan kerja","Meminta imbalan tambahan","Menggunakan apresiasi tersebut untuk menuntut promosi"],j:1,b:"Sikap profesional yang tepat adalah <b>menerima apresiasi dengan rendah hati</b> sambil tetap konsisten menjaga kualitas layanan."},
+{sub:"TKP",q:"Anda ditempatkan dalam satu tim kerja dengan rekan yang berbeda agama dan suku. Sikap Anda dalam membangun kerja sama adalah...",deret:null,c:["Memilih bekerja hanya dengan yang seagama/sesuku","Membangun komunikasi terbuka dan saling menghormati perbedaan","Menjauhi rekan yang berbeda","Membentuk kelompok eksklusif","Mengabaikan kerja sama tim"],j:1,b:"Harmoni dalam keberagaman terwujud melalui <b>komunikasi terbuka dan saling menghormati perbedaan</b>."},
+{sub:"TKP",q:"Anda diberi kesempatan mengikuti pelatihan pengembangan kompetensi (capacity building) di luar kota selama beberapa hari. Sikap Anda adalah...",deret:null,c:["Menolak karena merasa sudah cukup kompeten","Mengikuti dengan sungguh-sungguh untuk meningkatkan kompetensi diri","Mengikuti hanya untuk jalan-jalan","Meminta orang lain menggantikan","Mengikuti namun tidak serius"],j:1,b:"Sikap berorientasi kompetensi yang baik adalah <b>mengikuti pelatihan dengan sungguh-sungguh</b> demi pengembangan diri yang berkelanjutan."}
+];
+
+let curIdx=0, timeLeft=6000, timerInt=null;
+let SOAL=ORIGINAL_SOAL.slice();
+let userAns=Array(SOAL.length).fill(null);
+const SUBS=[...new Set(ORIGINAL_SOAL.map(s=>s.sub))];
+
+function shuffleArray(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// Acak urutan soal setiap kali simulasi dimulai/diulang, namun tetap mengelompokkan
+// per subtes (TWK → TIU → TKP) agar struktur panel nomor & rekap skor tidak berubah.
+function buildShuffledSoal(){
+  let result=[];
+  SUBS.forEach(sub=>{
+    const group=ORIGINAL_SOAL.filter(s=>s.sub===sub);
+    result=result.concat(shuffleArray(group));
+  });
+  return result;
+}
+
+function restartTest(){
+  document.getElementById('scoreScreen').style.display='none';
+  document.getElementById('scoreScreen').innerHTML='';
+  startTest();
+}
+
+function startTest(){
+  SOAL=buildShuffledSoal();
+  userAns=Array(SOAL.length).fill(null);
+  curIdx=0;
+  timeLeft=6000;
+  if(timerInt)clearInterval(timerInt);
+  document.getElementById('welcomeScreen').style.display='none';
+  const ex=document.getElementById('examScreen');
+  ex.style.display='flex';
+  buildNomor();
+  goSoal(0);
+  startTimer();
+  updateProgressBadge();
+}
+
+function buildNomor(){
+  const div=document.getElementById('nomorDiv');
+  div.innerHTML='';
+  let curSub='';
+  SOAL.forEach((s,i)=>{
+    if(s.sub!==curSub){
+      curSub=s.sub;
+      const lbl=document.createElement('div');
+      lbl.className='sub-label';
+      lbl.textContent=s.sub;
+      const grid=document.createElement('div');
+      grid.className='nomor-grid';
+      grid.id='grid-'+s.sub.replace(/ /g,'_');
+      div.appendChild(lbl);
+      div.appendChild(grid);
+    }
+    const btn=document.createElement('button');
+    btn.className='n-btn';
+    btn.id='nbtn-'+i;
+    btn.textContent=i+1;
+    btn.onclick=()=>{goSoal(i);if(window.innerWidth<=768)toggleNomorPanel();};
+    document.getElementById('grid-'+s.sub.replace(/ /g,'_')).appendChild(btn);
+  });
+}
+
+function updateProgressBadge(){
+  const ans=userAns.filter(a=>a!==null).length;
+  const el=document.getElementById('progressBadge');
+  if(el)el.textContent=ans+'/'+SOAL.length;
+}
+
+function toggleNomorPanel(){
+  document.getElementById('nomorPanel').classList.toggle('open');
+  document.getElementById('nomorOverlay').classList.toggle('open');
+}
+
+function goSoal(idx){
+  if(idx<0||idx>=SOAL.length)return;
+  const old=document.getElementById('nbtn-'+curIdx);
+  if(old){old.classList.remove('current');if(userAns[curIdx]!==null)old.classList.add('answered');else old.classList.remove('answered');}
+  curIdx=idx;
+  const s=SOAL[idx];
+  document.getElementById('soalNumLabel').textContent='Soal #'+(idx+1);
+  document.getElementById('soalSubBadge').textContent=s.sub;
+  document.getElementById('qText').innerHTML=s.q+(s.deret?`<span class="deret-txt">${s.deret}</span>`:'');
+  const cd=document.getElementById('choicesDiv');
+  cd.innerHTML='';
+  s.c.forEach((c,ci)=>{
+    const btn=document.createElement('button');
+    btn.className='ch'+(userAns[idx]===ci?' selected':'');
+    btn.innerHTML=`<span class="ch-key">${KEYS[ci]}</span>${c}`;
+    btn.onclick=()=>selectAns(idx,ci);
+    cd.appendChild(btn);
+  });
+  const nb=document.getElementById('nbtn-'+idx);
+  if(nb){nb.classList.add('current');if(userAns[idx]!==null)nb.classList.add('answered');}
+}
+
+function selectAns(soalIdx,pi){
+  userAns[soalIdx]=pi;
+  document.querySelectorAll('#choicesDiv .ch').forEach((b,i)=>{
+    b.classList.toggle('selected',i===pi);
+  });
+  const nb=document.getElementById('nbtn-'+soalIdx);
+  if(nb)nb.classList.add('answered');
+  updateProgressBadge();
+}
+
+function startTimer(){
+  updateTimerDisplay();
+  timerInt=setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft<=0){clearInterval(timerInt);showScore();}
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const m=Math.floor(timeLeft/60).toString().padStart(2,'0');
+  const s=(timeLeft%60).toString().padStart(2,'0');
+  const el=document.getElementById('timerVal');
+  el.textContent=m+':'+s;
+  el.className='timer-val';
+  if(timeLeft<=300)el.classList.add('danger');
+  else if(timeLeft<=600)el.classList.add('warn');
+}
+
+function confirmSubmit(){
+  const ans=userAns.filter(a=>a!==null).length;
+  const skip=SOAL.length-ans;
+  if(skip>0){
+    document.getElementById('confirmModalText').textContent=`Masih ada ${skip} dari ${SOAL.length} soal yang belum dijawab. Yakin ingin Submit Ujian sekarang?`;
+    document.getElementById('confirmModal').classList.add('open');
+    return;
+  }
+  doSubmit();
+}
+
+function closeConfirmModal(){
+  document.getElementById('confirmModal').classList.remove('open');
+}
+
+function doSubmit(){
+  closeConfirmModal();
+  clearInterval(timerInt);
+  showScore();
+}
+
+function showScore(){
+  document.getElementById('examScreen').style.display='none';
+  const sc=document.getElementById('scoreScreen');
+  sc.style.display='block';
+  window.scrollTo({top:0,behavior:'instant'});
+  let benar=0, salah=0, skip=0;
+  SOAL.forEach((s,i)=>{
+    if(userAns[i]===null)skip++;
+    else if(userAns[i]===s.j)benar++;
+    else salah++;
+  });
+  const pct=Math.round(benar/SOAL.length*100);
+  const grade=pct>=80?'🏆 SANGAT BAIK — Peluang lolos SKD sangat tinggi!':pct>=65?'✅ BAIK — Terus tingkatkan latihan':pct>=50?'⚠️ CUKUP — Perlu lebih banyak latihan':'❌ PERLU LATIHAN KERAS LAGI';
+
+  const subScores={};
+  SUBS.forEach(s=>subScores[s]={b:0,s:0,sk:0,t:0});
+  SOAL.forEach((s,i)=>{
+    subScores[s.sub].t++;
+    if(userAns[i]===null)subScores[s.sub].sk++;
+    else if(userAns[i]===s.j)subScores[s.sub].b++;
+    else subScores[s.sub].s++;
+  });
+
+  // Skor skala resmi: TWK & TIU tiap benar = 5 poin (skala 0-100/150), TKP setiap dijawab (favorit) = 5 poin (skala 0-150~175)
+  const pgInfo={
+    "TWK":{skor:subScores["TWK"]?subScores["TWK"].b*5:0, ambang:65},
+    "TIU":{skor:subScores["TIU"]?subScores["TIU"].b*5:0, ambang:80},
+    "TKP":{skor:subScores["TKP"]?(subScores["TKP"].b*5 + subScores["TKP"].s*3):0, ambang:166}
+  };
+
+  const bahasHTML=SOAL.map((s,i)=>{
+    const ua=userAns[i];
+    let status,statusCls;
+    if(ua===null){status='— Tidak Dijawab';statusCls='skip';}
+    else if(ua===s.j){status='✓ Benar';statusCls='benar';}
+    else{status='✗ Kurang Tepat (Kamu pilih: '+KEYS[ua]+')';statusCls='salah';}
+    return `<div class="bahas-item">
+      <div class="bnum">Soal ${i+1} — ${s.sub}</div>
+      <div class="bq">${s.q}${s.deret?`<br><b>${s.deret}</b>`:''}</div>
+      <div class="bstatus ${statusCls}">${status} · Jawaban terbaik: <b>${KEYS[s.j]}. ${s.c[s.j]}</b></div>
+      <div class="btext">💡 ${s.b}</div>
+    </div>`;
+  }).join('');
+
+  sc.innerHTML=`
+    <div style="background:#fff;border-radius:16px;box-shadow:0 2px 20px rgba(0,0,0,.1);padding:24px 20px;max-width:680px;margin:0 auto;">
+      <div class="sc-head">
+        <div style="font-size:32px;margin-bottom:8px;">🎯</div>
+        <div style="font-size:17px;font-weight:700;color:#1a1a2e;">Hasil Simulasi SKD CPNS 2025/2026</div>
+        <div class="sc-big">${benar}<span style="font-size:24px;color:#888;font-weight:400;">/110</span></div>
+        <div class="sc-pct">${pct}%</div>
+        <div class="sc-grade">${grade}</div>
+      </div>
+      <div class="sc-cards">
+        <div class="sc-card"><div class="n" style="color:#28a745;">${benar}</div><div class="l">Benar</div></div>
+        <div class="sc-card"><div class="n" style="color:#dc3545;">${salah}</div><div class="l">Kurang Tepat</div></div>
+        <div class="sc-card"><div class="n" style="color:#888;">${skip}</div><div class="l">Tidak Dijawab</div></div>
+      </div>
+      <table class="sc-table">
+        <thead><tr><th>Subtes</th><th>Estimasi Skor</th><th>Passing Grade</th><th>Status</th></tr></thead>
+        <tbody>${SUBS.map(s=>`<tr>
+          <td>${s}</td>
+          <td><b>${pgInfo[s].skor}</b></td>
+          <td>${pgInfo[s].ambang}</td>
+          <td><span class="pg-status ${pgInfo[s].skor>=pgInfo[s].ambang?'pg-lulus':'pg-tl'}">${pgInfo[s].skor>=pgInfo[s].ambang?'LULUS':'BELUM LULUS'}</span></td>
+        </tr>`).join('')}</tbody>
+      </table>
+      <div style="font-size:11px;color:#888;margin-bottom:16px;">*Estimasi skor TWK/TIU dihitung dari jawaban benar (×5). Estimasi skor TKP bersifat simulasi karena pada tes resmi seluruh pilihan TKP memiliki bobot nilai (1–5), bukan benar/salah.</div>
+      <div class="bahas-section">
+        <div class="bahas-title">📖 Pembahasan Lengkap</div>
+        ${bahasHTML}
+      </div>
+      <button class="btn-ulang" onclick="restartTest()">🔄 Ulangi Simulasi (Soal Diacak Ulang)</button>
+    </div>`;
+}
+</script>
+</body>
+</html>
